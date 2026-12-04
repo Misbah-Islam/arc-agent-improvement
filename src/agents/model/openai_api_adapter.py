@@ -19,6 +19,7 @@ class OpenAIAdapterConfig:
     api_mode: OpenAIAPIMode
     base_url: str = ""
     api_key: str = ""
+    provider: str = ""
 
 
 class ARCModelAPIError(RuntimeError):
@@ -51,12 +52,14 @@ def resolve_openai_adapter_config(
 ) -> OpenAIAdapterConfig:
     resolved_base_url = (base_url if base_url is not None else _get_openai_base_url()).strip()
     resolved_api_key = (api_key if api_key is not None else os.getenv("OPENAI_API_KEY", "")).strip()
+    resolved_provider = os.getenv("OPENAI_PROVIDER", "").strip()
     resolved_mode = resolve_openai_api_mode(api_mode)
     return OpenAIAdapterConfig(
         model_name=model_name,
         api_mode=resolved_mode,
         base_url=resolved_base_url,
         api_key=resolved_api_key,
+        provider=resolved_provider,
     )
 
 

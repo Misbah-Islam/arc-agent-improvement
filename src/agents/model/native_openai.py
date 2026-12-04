@@ -24,6 +24,10 @@ class NativeOpenAIModel:
                        workspace_root: str | Path | None = None) -> str:
         config = self.config
         kwargs: dict[str, Any] = {"max_retries": MODEL_MAX_RETRIES}
+        if config.provider:
+            kwargs["default_headers"] = {
+                "x-onr-provider": config.provider
+            }        
         if config.api_key:
             kwargs["api_key"] = config.api_key
         if config.base_url:

@@ -5,6 +5,8 @@ import json
 from copy import deepcopy
 from typing import Any
 
+from .tool_protocol import adapt_tool_response
+
 
 class ToolSequenceJSONError(ValueError):
     """Malformed JSON, eligible for syntax-only repair before tool validation."""
@@ -118,6 +120,7 @@ def tool_return_examples(contract: dict[str, Any]) -> dict[str, list[dict[str, A
 
 def parse_tool_sequence(text: str, schema: dict[str, Any]) -> dict[str, Any]:
     """Reject prose/wrappers and unknown parameters before internal validation."""
+    text = adapt_tool_response(text, tool_contract(schema)["tools"])
     try:
         sequence = json.loads(text)
     except json.JSONDecodeError as exc:

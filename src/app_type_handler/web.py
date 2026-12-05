@@ -14,6 +14,7 @@ from pathlib import Path
 
 from typing import Awaitable, Callable
 
+from .backend_load import backend_load_check
 from .base import AppTypeHandler
 from .test_results import compact_execution_output
 from core.config import build_web_runtime_env, build_test_clock_env, get_web_base_url, get_web_port
@@ -1095,7 +1096,8 @@ class WebAppType(AppTypeHandler):
             cwd=os.path.join(self.workspace_path, "backend"),
             timeout=120.0,
         )
-        return f"=== Frontend Build Result ===\n{frontend_result}\n\n=== Backend Build Result ===\n{backend_result}"
+        load_result = await backend_load_check(self.workspace_path, _execute_web_test_command)
+        return f"=== Frontend Build Result ===\n{frontend_result}\n\n=== Backend Build Result ===\n{backend_result}{load_result}"
 
     async def run_test_file(self, test_type: str, file_path: str) -> str:
         try:

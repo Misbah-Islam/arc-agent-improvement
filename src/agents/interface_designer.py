@@ -9,6 +9,7 @@ from pydantic import Field
 
 from agents.context.pipeline import context_pipeline
 from agents.context.prompts.interface_designer import get_system_prompt
+from agents.runtime.ownership import extension_enabled, owner_layer
 from agents.runtime.plain_codegen import (
     CodeEdits, Record, SharedNeed, SharedNeeded, DatabaseRepairNeeded, ModelTransportExhausted, apply_edits, ask_with_reads, feedback_source_paths, is_test_asset, protected_paths, source_bundle, shared_catalog,
 )
@@ -129,7 +130,10 @@ class InterfaceDesigner:
                     if item.path in listed:
                         continue
                     path = item.path
-                    if path.startswith("frontend/"):
+                    inherited = owner_layer(path, records, node_id)
+                    if inherited:
+                        layer = inherited
+                    elif path.startswith("frontend/"):
                         layer = "frontend"
                     elif path.endswith('.sql') or Path(path).name == "package.json" or Path(path).stem in {"app", "main", "index", "server"}:
                         layer = "shared"
@@ -145,7 +149,9 @@ class InterfaceDesigner:
                     listed.add(path)
                 edits.files = DesignFiles.model_validate(files)
                 if listed & blocked or any(is_test_asset(path) for path in listed):
-                    raise ValueError("DESIGN cannot claim protected backend/database files or test assets")
+                    rejected = sorted(path for path in listed if path in blocked or is_test_asset(path))
+                    raise ValueError("DESIGN cannot claim protected backend/database files or test assets"
+                                     + (f": {rejected}" if extension_enabled(node_id) else ""))
                 unlisted = {item.path for item in [*edits.changes, *edits.new_files]} - listed
                 if unlisted:
                     raise ValueError(

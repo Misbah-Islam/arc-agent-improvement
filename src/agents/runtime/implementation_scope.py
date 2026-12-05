@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from agents.runtime.ownership import locked_for_node
 from agents.runtime.plain_codegen import DATABASE_RUNTIME_FILES, is_database_sql, is_test_asset, protected_paths
 
 
@@ -57,7 +58,7 @@ def implementation_scope(workspace_root: str, node_id: str, app_type: str,
         for record in records:
             if record.get("file_path") == path and record.get("type") != "UI" and (
                 str(record.get("interface_id", "")).startswith("GLOBAL:DB:")
-                or node_id not in record.get("req_ids", [])
+                or locked_for_node(record, node_id)
             ) and path not in DATABASE_RUNTIME_FILES and not is_database_sql(path):
                 raise ValueError(f"File is owned by another requirement/global database: {path}")
     allowed_files = sorted(set([path for values in backend.values() for path in values]

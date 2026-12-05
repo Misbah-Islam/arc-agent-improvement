@@ -13,6 +13,7 @@ from core.service import get_runtime
 from core.files import normalize_windows_extended_prefix_text
 from core.visual_analysis import analyze_and_attach_visual_references
 from app_type_handler.test_results import parse_test_results, compact_execution_output
+from agents.runtime.ownership import locked_for_node
 from agents.runtime.plain_codegen import SharedNeeded, DatabaseRepairNeeded, ModelTransportExhausted, feedback_source_paths
 
 
@@ -645,7 +646,7 @@ class WorkflowPhaseRunner:
                 for record in owners:
                     if record.get("file_path") == path and (
                         str(record.get("interface_id", "")).startswith("GLOBAL:DB:")
-                        or node_id not in record.get("req_ids", [])
+                        or locked_for_node(record, node_id)
                     ):
                         raise ValueError(f"Backend file belongs to another requirement or global database: {path}; list shared infrastructure under shared.")
                 digest = hashlib.sha256(path.encode("utf-8")).hexdigest()[:16]

@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from agents.model.factory import create_arc_chat_model
 from agents.model.native_openai import generate_text
 from agents.model.retries import MODEL_MAX_RETRIES, retryable_model_error
+from agents.runtime.ownership import locked_for_node
 
 
 class Record(BaseModel):
@@ -807,8 +808,7 @@ def applied_batch_log(edits: CodeEdits, paths: list[str]) -> str:
 def protected_paths(root: Path, node_id: str, records: list[dict[str, Any]]) -> set[str]:
     paths = {str(record.get("file_path", "")) for record in records
              if record.get("type") in {"API", "FUNC", "DB"}
-             and (node_id not in record.get("req_ids", [])
-                  or str(record.get("interface_id", "")).startswith("GLOBAL:DB:"))}
+             and locked_for_node(record, node_id)}
     state = root / ".arc/database/state.json"
     if state.exists():
         paths.update(json.loads(state.read_text(encoding="utf-8")).get("generated_files", []))

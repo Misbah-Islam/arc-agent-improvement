@@ -14,7 +14,7 @@ DEFAULTS = {
     "OPENAI_PROVIDER": "deepseek",
 }
 MODEL_SETTINGS = {
-    "MODEL": "deepseek-v4-flash",
+    "MODEL": "deepseek-flash",
     "ARC_OPENAI_DISABLE_THINKING": "1",
 }
 RUNNER_ENTRIES = {".arc", ".git", "requirements"}

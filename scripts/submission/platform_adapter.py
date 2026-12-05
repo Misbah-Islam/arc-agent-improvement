@@ -13,6 +13,10 @@ DEFAULTS = {
     "ARC_OPENAI_API_MODE": "chat_completions",
     "OPENAI_PROVIDER": "deepseek",
 }
+MODEL_SETTINGS = {
+    "MODEL": "deepseek-v4-flash",
+    "ARC_OPENAI_DISABLE_THINKING": "1",
+}
 RUNNER_ENTRIES = {".arc", ".git", "requirements"}
 GENERATED_DIRS = {"node_modules", "dist"}
 MANIFEST = Path(__file__).with_name("blank_scaffold.json")
@@ -58,7 +62,10 @@ def set_aside_blank_scaffold(output: Path) -> None:
 def apply(argv: list[str]) -> None:
     for key, value in DEFAULTS.items():
         os.environ.setdefault(key, value)
-    print("[submission] " + " ".join(f"{key}={os.environ[key]}" for key in DEFAULTS), flush=True)
+    print(f"[submission] platform MODEL={os.environ.get('MODEL', '')!r}", flush=True)
+    os.environ.update(MODEL_SETTINGS)
+    names = [*DEFAULTS, *MODEL_SETTINGS]
+    print("[submission] " + " ".join(f"{key}={os.environ[key]}" for key in names), flush=True)
     output = _output_dir(argv)
     if output and "--resume" not in argv and "--retry-failed" not in argv:
         set_aside_blank_scaffold(output)

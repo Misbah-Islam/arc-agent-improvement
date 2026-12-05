@@ -2,9 +2,10 @@
 
 
 from .common import structured_contract_policy
+from .exact_names import exact_names_policy
 
 
-def get_system_prompt() -> str:
+def _base_system_prompt() -> str:
     return """Complete the existing frontend for this requirement first.
 Parent layout nodes receive frontend source only. Related database contracts and fixed runtime signatures are
 sufficient for normal wiring; request implementation source only when needed.
@@ -86,3 +87,7 @@ Do not claim globally owned modules; modify permitted integration files only.
 Put signatures, endpoint paths, request/response shapes in source only.
 Do not modify tests. Follow the runtime, stack and acceptance rules in context.
 """ + structured_contract_policy()
+
+
+def get_system_prompt(*args, **kwargs) -> str:
+    return _base_system_prompt(*args, **kwargs) + exact_names_policy("design")

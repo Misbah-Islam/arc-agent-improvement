@@ -2,9 +2,10 @@
 
 from .testing_examples import testing_guidance
 from .common import structured_contract_policy
+from .exact_names import exact_names_policy
 
 
-def get_system_prompt(app_type: str = "web", test_types: list[str] | None = None) -> str:
+def _base_system_prompt(app_type: str = "web", test_types: list[str] | None = None) -> str:
     return """Implement this requirement against its registered tests.
 Use the DESIGN-owned API/FUNC/DB paths directly and complete the existing call
 skeletons, preserving endpoint and request/response contracts.
@@ -103,3 +104,7 @@ session; use an anonymous context if that is the scenario's precondition.
 Do not hide click/check timeouts with force, sleeps or removed core assertions;
 inspect actionability and the configured time budget rather than blaming scope alone.
 """ + testing_guidance(app_type, test_types) + structured_contract_policy()
+
+
+def get_system_prompt(*args, **kwargs) -> str:
+    return _base_system_prompt(*args, **kwargs) + exact_names_policy("tdd")

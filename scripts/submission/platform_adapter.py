@@ -10,6 +10,7 @@ DEFAULTS = {
     "ARC_TOLERANT_TOOL_PROTOCOL": "1",
     "ARC_EXTEND_OWNED_BACKEND": "1",
     "ARC_VERIFY_BACKEND_LOAD": "1",
+    "ARC_EXACT_NAMES": "1",
     "ARC_OPENAI_API_MODE": "chat_completions",
     "OPENAI_PROVIDER": "deepseek",
 }

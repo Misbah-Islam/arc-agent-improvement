@@ -2,8 +2,9 @@
 
 from .testing_examples import testing_guidance
 from .common import structured_contract_policy
+from .exact_names import exact_names_policy
 
-def get_system_prompt(app_type: str = "web", test_types: list[str] | None = None,
+def _base_system_prompt(app_type: str = "web", test_types: list[str] | None = None,
                       required_test_types: list[str] | None = None) -> str:
     return """Generate focused executable tests for this leaf requirement.
 Use supplied API/FUNC/DB skeletons, frontend code and test-harness context.
@@ -104,3 +105,7 @@ correct all occurrences of the same defect while preserving required assertions.
         ". Prefer covering each suggested layer when the supplied contracts support it; "
         "do not add a layer only to satisfy this suggestion.\n"
         if required_test_types else "")
+
+
+def get_system_prompt(*args, **kwargs) -> str:
+    return _base_system_prompt(*args, **kwargs) + exact_names_policy("test")

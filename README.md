@@ -1,3 +1,5 @@
+> Modified copy of ARC for a research assessment. Start with [README_ARC_IMPROVEMENT.md](README_ARC_IMPROVEMENT.md).
+
 # Agentic Requirement Compiler (ARC)
 
 <p align="center">
